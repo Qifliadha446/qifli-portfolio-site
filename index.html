@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muhammad Qifli Adha · Portfolio</title>
+<meta name="claude:search" content="Personal portfolio of a software engineering student, told as a scroll-driven flight across hand-drawn floating islands. Each island is a busy little district that holds one section: about, an Android photo-booth app, local AI, security and networking, team projects, education and contact. Ink outlines, warm sky, neon accents, English and Indonesian.">
+<meta name="description" content="Muhammad Qifli Adha: Diploma in ICT (Software Engineering) student at APU Malaysia. Android, QA, IT support, networking, and AI on my own hardware.">
+<meta property="og:title" content="Muhammad Qifli Adha · Portfolio">
+<meta property="og:description" content="Android, QA, IT support and networking, with a long-term aim at AI development.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<div id="lines" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="#hero"><span class="mark">Q</span><span>Qifli Adha</span></a>
+  <nav class="scroll" aria-label="Sections">
+    <a href="#about" data-i18n="nav.about">About</a>
+    <a href="#snapsi">Snapsi</a>
+    <a href="#ai" data-i18n="nav.ai">AI lab</a>
+    <a href="#security" data-i18n="nav.security">Security</a>
+    <a href="#quests" data-i18n="nav.quests">Projects</a>
+    <a href="#academy" data-i18n="nav.academy">Education</a>
+    <a href="#contact" data-i18n="nav.contact">Contact</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="id" aria-pressed="false">ID</button>
+  </div>
+</header>
+
+<div class="where" aria-hidden="true"><span id="whereNum">1/8</span><span id="whereName">Departure platform</span></div>
+
+<main>
+<section class="isle" id="hero" data-isle="0">
+  <div class="panel hero">
+    <p class="kicker" data-i18n="hero.kicker">Software engineering student · Kuala Lumpur, Malaysia</p>
+    <h1>Muhammad Qifli Adha</h1>
+    <p class="lede" data-i18n="hero.lede">I build complete tools that real people use, and I run language models on hardware I own.</p>
+    <p data-i18n="hero.study">Diploma in ICT (Software Engineering) at Asia Pacific University (APU), 2024 to 2027.</p>
+    <p class="label" data-i18n="hero.open">Open to roles in</p>
+    <ul class="chips">
+      <li data-i18n="role.android">Android and software development</li>
+      <li data-i18n="role.qa">QA and testing</li>
+      <li data-i18n="role.support">IT support</li>
+      <li data-i18n="role.ops">IT operations</li>
+      <li data-i18n="role.net">Networking</li>
+    </ul>
+    <p class="small" data-i18n="hero.when">Internships during my degree, full-time after I graduate. Long-term goal: AI developer.</p>
+    <div class="actions">
+      <a class="btn primary" href="#snapsi" data-i18n="hero.cta">See my work</a>
+      <a class="btn" href="assets/Qifli_Adha_CV.pdf" target="_blank" rel="noopener" data-i18n="cta.cv">Download CV</a>
+      <a class="btn" href="#contact" data-i18n="hero.contact">Contact</a>
+    </div>
+    <p class="hint" data-i18n="hero.hint">Scroll to fly to the next island</p>
+  </div>
+</section>
+
+<section class="isle" id="about" data-isle="1">
+  <div class="panel">
+    <p class="kicker" data-i18n="about.kicker">Island 2 · the training dojo</p>
+    <h2 data-i18n="about.title">About me</h2>
+    <p data-i18n="about.p1">I'm Qifli. I'm 21, I'm from Indonesia, and I study software engineering at Asia Pacific University in Kuala Lumpur.</p>
+    <p data-i18n="about.p2">What I enjoy most is building a whole thing, start to finish, that someone actually uses. My biggest one so far is Snapsi, the Android app that runs my own photo booth business. It takes the payment, shoots the photos, prints them on a thermal printer through a driver I wrote, and sends them to guests' phones without internet.</p>
+    <p data-i18n="about.p3">I'm also deep into AI, mostly the hands-on side. I run language models on my own GPU and tune them until they fit and run well. That's where I want to end up: working as an AI developer. After this diploma I plan to take a bachelor's (S1) degree aimed at AI.</p>
+    <p data-i18n="about.p4">Most of what I know, I taught myself when a project needed it. And I finish what I start. When the platform our campus chatbot ran on locked its free plan, I rebuilt the whole bot on another platform instead of dropping it.</p>
+    <dl class="facts">
+      <div><dt data-i18n="about.base">Based in</dt><dd data-i18n="about.baseV">Malaysia, from Indonesia</dd></div>
+      <div><dt data-i18n="about.lang">Languages</dt><dd data-i18n="about.langV">Indonesian (native), English (fluent), Malay (fluent)</dd></div>
+      <div><dt data-i18n="about.now">Right now</dt><dd data-i18n="about.nowV">IT Support and Document Management Intern at Rahamaniya Builders Sdn Bhd</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="isle" id="snapsi" data-isle="2">
+  <div class="panel">
+    <p class="kicker" data-i18n="snapsi.kicker">Island 3 · the night market · solo project</p>
+    <h2>Snapsi</h2>
+    <p class="lede" data-i18n="snapsi.lede">An offline Android app that runs a paid photo booth on one tablet: QRIS payment, camera capture, thermal-printed photo strips, and photo downloads to guests' phones over local Wi-Fi. No internet, no server. I built it for my own photo booth business in Indonesia.</p>
+    <div class="stats">
+      <div><b>v1.0.0</b><span data-i18n="snapsi.s1">released 9 Dec 2026</span></div>
+      <div><b>~20k</b><span data-i18n="snapsi.s2">lines of code</span></div>
+      <div><b>369</b><span data-i18n="snapsi.s3">unit tests</span></div>
+      <div><b>0</b><span data-i18n="snapsi.s4">lint errors</span></div>
+    </div>
+    <h3 data-i18n="snapsi.h1">What I built</h3>
+    <ul class="list">
+      <li data-i18n="snapsi.b1"><b>Thermal printer driver.</b> My own Bluetooth ESC/POS pipeline with tone mapping, Floyd-Steinberg and Atkinson dithering, chunked raster transfer, and a retry queue in a foreground service.</li>
+      <li data-i18n="snapsi.b2"><b>Offline photo sharing.</b> A small HTTP/1.1 server on the tablet with expiring 128-bit download tokens and Wi-Fi join QR codes.</li>
+      <li data-i18n="snapsi.b3"><b>Payments and records.</b> QRIS (EMVCo) parsing, validation and CRC-16 amount embedding, vouchers, and an audited payment and print log with CSV and PDF reports.</li>
+    </ul>
+    <h3 data-i18n="snapsi.h2">Testing and release</h3>
+    <ul class="list">
+      <li data-i18n="snapsi.b4">369 unit tests, Robolectric screenshot tests at 5 screen sizes, and 0 lint errors. The business logic is plain Kotlin, so it can be tested on the JVM.</li>
+      <li data-i18n="snapsi.b5">A signed, R8-optimised release APK of about 4.4 MB, plus a 30-document bilingual handbook for staff, designers and developers.</li>
+    </ul>
+    <p class="note" data-i18n="snapsi.note"><b>Honest status:</b> Snapsi hasn't been tested on the real booth tablet and printer yet. That's the next step.</p>
+    <div class="shots" id="snapsiShots" hidden></div>
+    <ul class="chips tech"><li>Kotlin</li><li>Jetpack Compose</li><li>Room</li><li>CameraX</li><li>Coroutines</li><li>Bluetooth ESC/POS</li><li>ZXing</li></ul>
+    <p><a class="link" href="https://github.com/Qifliadha446" target="_blank" rel="noopener" data-i18n="snapsi.gh">My GitHub</a></p>
+  </div>
+</section>
+
+<section class="isle" id="ai" data-isle="3">
+  <div class="panel">
+    <p class="kicker" data-i18n="ai.kicker">Island 4 · the neon district</p>
+    <h2 data-i18n="ai.title">AI on my own hardware</h2>
+    <p data-i18n="ai.p1">I run language models with Ollama on my own laptop, which has a 16 GB GPU. I tuned a Mistral Nemo model to a 16K context window that fits in about 8 GB, so it runs fully on the GPU.</p>
+    <p data-i18n="ai.p2">Next up, I'm planning a home server PC with two used RTX 3090 cards.</p>
+    <div class="stats">
+      <div><b>16 GB</b><span data-i18n="ai.s1">laptop GPU</span></div>
+      <div><b>16K</b><span data-i18n="ai.s2">context window</span></div>
+      <div><b>~8 GB</b><span data-i18n="ai.s3">memory used</span></div>
+      <div><b>2× 3090</b><span data-i18n="ai.s4">server planned</span></div>
+    </div>
+    <h3 data-i18n="ai.h2">Campus Student Assistant Chatbot</h3>
+    <p class="meta" data-i18n="ai.meta">Team project · 2026 · my role: project lead</p>
+    <p data-i18n="ai.p3">A chatbot that answers student questions about admissions, campus life and fees. FAQ flows handle the common questions and an AI model handles the rest.</p>
+    <ul class="list">
+      <li data-i18n="ai.b1">Led the team and built the FAQ conversation flows in Typebot.</li>
+      <li data-i18n="ai.b2">Connected a Groq-hosted GPT-OSS model as the fallback for anything the FAQ doesn't cover. It refuses off-topic or sensitive requests.</li>
+      <li data-i18n="ai.b3">Added a contact form that captures the student's email so staff can follow up.</li>
+      <li data-i18n="ai.b4">The first version ran on Landbot. When Landbot locked its free plan, I rebuilt the whole bot on Typebot.</li>
+      <li data-i18n="ai.b5">Tested every conversation path before release, recorded the demo video and wrote the methodology section of the report.</li>
+    </ul>
+    <ul class="chips tech"><li>Ollama</li><li>Mistral Nemo</li><li>Typebot</li><li>Groq</li><li>GPT-OSS</li></ul>
+  </div>
+</section>
+
+<section class="isle" id="security" data-isle="4">
+  <div class="panel">
+    <p class="kicker" data-i18n="sec.kicker">Island 5 · the investigator's alley</p>
+    <h2 data-i18n="sec.title">Security and networking</h2>
+    <h3 data-i18n="sec.h1">Windows vulnerability assessment and memory forensics</h3>
+    <p class="meta" data-i18n="sec.meta1">Team of 4 · November 2026 · my part: vulnerability assessment and memory forensics</p>
+    <ul class="list">
+      <li data-i18n="sec.b1">Scanned a Windows Server 2008 SP1 host with Nessus Essentials on Kali Linux. Picked MS11-030 (CVE-2011-0657), wrote up its root cause in how the Windows DNS client handles LLMNR queries, and rated it CVSS 10.0, VPR 6.9, EPSS 0.625.</li>
+      <li data-i18n="sec.b2">Recommended fixes: install patch KB2509553, turn off LLMNR through Group Policy, and block port 5355.</li>
+      <li data-i18n="sec.b3">Captured 1,024 MB of RAM from an infected VM with Magnet RAM Capture, following the RFC 3227 order of volatility with a chain of custody record. The SHA-256 and MD5 hashes matched inside the VM and on the host.</li>
+      <li data-i18n="sec.b4">In Volatility 3, compared pslist (87 processes) with psscan (94) and found a fake msedge.exe (PID 4888, MITRE T1036.005) and KMSAuto (PID 4420) adding a firewall rule through netsh (T1562.004). Also flagged an unknown process chain with injected code.</li>
+    </ul>
+    <ul class="chips tech"><li>Kali Linux</li><li>Nessus</li><li>VMware</li><li>Magnet RAM Capture</li><li>Volatility 3</li><li>MITRE ATT&amp;CK</li></ul>
+    <h3 data-i18n="sec.h2">Multi-site network build</h3>
+    <p class="meta" data-i18n="sec.meta2">Individual · Cisco Packet Tracer · 2026</p>
+    <ul class="list">
+      <li data-i18n="sec.b5">Planned IPv4 addressing with FLSM and VLSM, used /30 subnets for serial WAN links, and ran IPv6 dual stack alongside IPv4.</li>
+      <li data-i18n="sec.b6">Configured routers and switches from the CLI: serial links, RIPv2, switch management on VLAN 1, a WPA2-PSK wireless network, and device hardening.</li>
+      <li data-i18n="sec.b7">Kept a troubleshooting log, from interfaces stuck down (a missing no shutdown or clock rate) to ipv6config overwriting the IPv4 default gateway.</li>
+      <li data-i18n="sec.b8">Installed an open-source MCP server that connects Packet Tracer to the Claude desktop app, fixed an offline bridge and a duplicate-window conflict, and wrote an install guide for a friend.</li>
+    </ul>
+    <ul class="chips tech"><li>Cisco IOS</li><li>VLSM</li><li>IPv6</li><li>RIPv2</li><li>WPA2</li></ul>
+  </div>
+</section>
+
+<section class="isle" id="quests" data-isle="5">
+  <div class="panel">
+    <p class="kicker" data-i18n="q.kicker">Island 6 · the guild hall</p>
+    <h2 data-i18n="q.title">Team projects</h2>
+    <h3 data-i18n="q.h1">CodeQuest: a gamified e-learning platform</h3>
+    <p class="meta" data-i18n="q.meta">Team of 5 · 2026 · my part: the admin module</p>
+    <p data-i18n="q.p1">A web app where students learn through quizzes and earn badges and leaderboard points, with Student, Lecturer and Admin roles.</p>
+    <div class="stats">
+      <div><b>50</b><span data-i18n="q.s1">unit tests I wrote</span></div>
+      <div><b>2</b><span data-i18n="q.s2">real bugs they caught</span></div>
+    </div>
+    <ul class="list">
+      <li data-i18n="q.b1">Built the admin module: Reports, Announcements and Profile pages, plus user details, report handling and admin access checks.</li>
+      <li data-i18n="q.b2">A moderation workflow for reported users (warn, ban, dismiss). Three warnings trigger an automatic ban, and each action runs in a database transaction, so it either completes fully or rolls back.</li>
+      <li data-i18n="q.b3">Soft deletes and an audit log, so every admin action is recorded and nothing is lost by mistake.</li>
+      <li data-i18n="q.b4">CSRF tokens on the admin forms and prepared statements for database queries.</li>
+      <li data-i18n="q.b5">Wrote the development methodology and drew the data flow diagrams and flowcharts for the admin processes.</li>
+    </ul>
+    <ul class="chips tech"><li>PHP</li><li>MySQL</li><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+    <h3 data-i18n="q.h2">Side quests</h3>
+    <div class="side">
+      <article><h4 data-i18n="q.c1t">Student Consultation System</h4><p class="meta">Java · <span data-i18n="q.team">team project</span></p><p data-i18n="q.c1">Back-end logic for the consultation features using object-oriented design, bug fixes, and merging the team's code into one working system.</p></article>
+      <article><h4 data-i18n="q.c2t">Text-based game</h4><p class="meta">Python · <span data-i18n="q.team">team project</span></p><p data-i18n="q.c2">A game built around player input, game rules and branching logic.</p></article>
+      <article><h4 data-i18n="q.c3t">Responsive website</h4><p class="meta">HTML, CSS, JavaScript · <span data-i18n="q.team">team project</span></p><p data-i18n="q.c3">A front-end site that adapts to screen size, with scroll-based interactive features.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="isle" id="academy" data-isle="6">
+  <div class="panel">
+    <p class="kicker" data-i18n="ac.kicker">Island 7 · the academy</p>
+    <h2 data-i18n="ac.title">Experience and education</h2>
+    <h3 data-i18n="ac.h1">IT Support and Document Management Intern</h3>
+    <p class="meta" data-i18n="ac.meta1">Rahamaniya Builders Sdn Bhd, Rawang · 7 Dec 2026 to 26 Feb 2027</p>
+    <ul class="list">
+      <li data-i18n="ac.b1">Help staff fix Microsoft Office and other everyday software problems.</li>
+      <li data-i18n="ac.b2">Process e-visa and worker documents through online systems, and keep worker records and digital files organised.</li>
+    </ul>
+    <h3 data-i18n="ac.h2">Education</h3>
+    <ul class="list">
+      <li data-i18n="ac.e1"><b>Asia Pacific University of Technology &amp; Innovation (APU), Kuala Lumpur.</b> Diploma in ICT (Software Engineering), 2024 to 2027 (expected).</li>
+      <li data-i18n="ac.e2"><b>Baseerah International School.</b> 2022 to 2024.</li>
+      <li data-i18n="ac.e3"><b>Next:</b> a bachelor's (S1) degree aimed at AI.</li>
+    </ul>
+    <h3 data-i18n="ac.h3">Certificates</h3>
+    <ul class="certs">
+      <li><b>Cybersecurity and Cloud Fundamentals 1.0</b><span data-i18n="ac.c1">Fortinet Training Institute · 22 Nov 2026</span></li>
+      <li><b>Introduction to Next Generation Firewall 1.0</b><span data-i18n="ac.c2">Fortinet Training Institute · 22 Nov 2026</span></li>
+      <li><b>Manual QA (Software Tester) Course</b><span data-i18n="ac.c3">Growia · 6 Mar 2025</span></li>
+    </ul>
+    <h3 data-i18n="ac.h4">Skills</h3>
+    <dl class="skills">
+      <div><dt data-i18n="sk.lang">Languages</dt><dd>Kotlin, Python, Java, PHP, JavaScript, HTML, CSS, SQL (MySQL)</dd></div>
+      <div><dt>Android</dt><dd>Jetpack Compose, Material 3, Room, CameraX, Coroutines and Flow, Bluetooth SPP, Gradle (Kotlin DSL)</dd></div>
+      <div><dt data-i18n="sk.test">Testing</dt><dd data-i18n="sk.testV">Manual QA, unit testing, bug reporting, Jira, Postman</dd></div>
+      <div><dt data-i18n="sk.net">Networking</dt><dd>Cisco IOS CLI, VLSM, IPv6, RIPv2, WPA2, device hardening</dd></div>
+      <div><dt data-i18n="sk.sec">Security</dt><dd>Nessus, Kali Linux, Volatility 3, Magnet RAM Capture, VMware, MITRE ATT&amp;CK</dd></div>
+      <div><dt data-i18n="sk.tools">Tools</dt><dd>Android Studio, VS Code, Git and GitHub, Typebot, Ollama, Excel</dd></div>
+      <div><dt data-i18n="sk.hw">Hardware</dt><dd data-i18n="sk.hwV">RAM and SSD installs, laptop cleaning</dd></div>
+    </dl>
+    <p class="small" data-i18n="ac.lead">Also: arranged logistics for a campus-wide event for all international students, in a team of 10 to 15 people.</p>
+  </div>
+</section>
+
+<section class="isle" id="contact" data-isle="7">
+  <div class="panel">
+    <p class="kicker" data-i18n="ct.kicker">Island 8 · the harbour post office</p>
+    <h2 data-i18n="ct.title">Let's talk</h2>
+    <p data-i18n="ct.p1">I'm open to internships during my degree and full-time roles after I graduate, in Android and software development, QA and testing, IT support, IT operations and networking. Email is the quickest way to reach me.</p>
+    <div class="mail">
+      <a href="mailto:blybye0@gmail.com" class="mailaddr">blybye0@gmail.com</a>
+      <button type="button" class="btn small-btn" id="copyMail" data-i18n="ct.copy">Copy</button>
+    </div>
+    <ul class="contact">
+      <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/qifli-adha" target="_blank" rel="noopener">linkedin.com/in/qifli-adha</a></li>
+      <li><span>GitHub</span><a href="https://github.com/Qifliadha446" target="_blank" rel="noopener">github.com/Qifliadha446</a></li>
+    </ul>
+    <div class="actions">
+      <a class="btn primary" href="assets/Qifli_Adha_CV.pdf" target="_blank" rel="noopener" data-i18n="cta.cv">Download CV</a>
+    </div>
+    <p class="foot" data-i18n="ct.foot">Built by hand with Three.js. Every island, person and cat is drawn in code. © 2026 Muhammad Qifli Adha</p>
+  </div>
+</section>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
