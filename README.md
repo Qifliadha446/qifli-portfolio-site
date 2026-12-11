@@ -37,9 +37,11 @@ Then open http://localhost:8000
 | Rendering and post-processing | `js/engine.js`, `js/post.js` |
 | 3D models | `assets/models/` (my own Blender models plus CC0 kits) |
 | CV | `assets/Qifli_Adha_CV.pdf` |
+| Music | `assets/music/` (one track is picked at random on each page load) |
 
 ## Credits
 
 - 3D: Three.js, pmndrs postprocessing, N8AO (ISC licence, in `js/vendor`).
 - Models: my own Blender models, plus free CC0 models by KayKit (Kay Lousberg), Kenney and Quaternius.
 - Fonts: Bricolage Grotesque, Plus Jakarta Sans, Courier Prime, Special Elite, Caveat, Permanent Marker, Cinzel and JetBrains Mono, all under the SIL Open Font License, via Fontsource.
+- Music: seven lofi tracks by Holizna, released as CC0 (public domain), in `assets/music/`.

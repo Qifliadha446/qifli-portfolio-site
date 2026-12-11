@@ -36,6 +36,8 @@ document.getElementById('quickBtn').addEventListener('click', () => {
     c.querySelectorAll('.hint, .kicker, .tabs, .pager').forEach((n) => n.remove());
     c.querySelectorAll('.pane[hidden]').forEach((n) => n.removeAttribute('hidden'));
     c.querySelectorAll('.pg-hide').forEach((n) => n.classList.remove('pg-hide'));
+    // the card's fixed height and paging belong to the island page, not to this plain view
+    c.querySelectorAll('.panes, .pane').forEach((n) => { n.removeAttribute('style'); n.removeAttribute('data-h'); });
     c.querySelectorAll('button, a[href^="#"]').forEach((n) => n.remove());
     c.className = 'qsec'; c.removeAttribute('style');
     quickBody.appendChild(c);
@@ -177,6 +179,63 @@ function hideCard(i) {
   setTimeout(() => s.classList.remove('leaving', 'cur'), 520);
 }
 
+/* ---------- music: one calm lo-fi track (Holizna, CC0) for the whole visit; on by default, the visitor can turn it off ---------- */
+const music = (() => {
+  // one track for the whole visit, picked fresh on every page load (never the same as last time)
+  const ALL = ['first-snow', 'laundry-on-the-wire', 'windows-down', 'keeping-cool', 'snow-drift', '2-hour-delay', 'everything-you-ever-dreamed'];
+  let last = null; try { last = localStorage.getItem('qa-track'); } catch (e) { /* ignore */ }
+  const pool = ALL.filter((n) => n !== last), SONG = pool[Math.floor(Math.random() * pool.length)];
+  try { localStorage.setItem('qa-track', SONG); } catch (e) { /* ignore */ }
+  const TRACK = new Array(8).fill(SONG);
+  const VOL = .32, FADE_IN = 2600, FADE_OUT = 1800, LOOP_X = 3.5;
+  const btn = document.getElementById('musicBtn');
+  let on = true, pending = false, isle = 0, cur = null, hidden = false, resume = null;
+  try { on = localStorage.getItem('qa-music') !== '0'; } catch (e) { /* ignore */ }
+  const fade = (a, to, ms, done) => {
+    cancelAnimationFrame(a._f); const from = a.volume, t0 = performance.now();
+    const step = (now) => { const k = Math.min(1, (now - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (to - from) * k * k * (3 - 2 * k))); if (k < 1) a._f = requestAnimationFrame(step); else if (done) done(); };
+    a._f = requestAnimationFrame(step);
+  };
+  const stop = (a, ms = FADE_OUT) => { if (!a) return; a._dead = true; fade(a, 0, ms, () => { a.pause(); a.removeAttribute('src'); a.load(); }); };
+  const show = () => { btn.setAttribute('aria-pressed', String(on)); btn.classList.toggle('pending', on && pending); };
+  // browsers only allow sound after the visitor's first click or key press; until then the music waits and starts right then
+  function blocked(a) { if (a === cur) cur = null; pending = true; show(); }
+  function start(name, at = 0) {
+    const a = new Audio('assets/music/' + name + '.mp3'); a.preload = 'auto'; a.volume = 0; a._name = name; a.loop = true;
+    a.addEventListener('timeupdate', () => { if (!a._dead && a === cur && a.duration && a.duration - a.currentTime < LOOP_X) { const old = cur; cur = start(name); stop(old, LOOP_X * 1000); } });
+    a.addEventListener('loadedmetadata', () => { if (at && a.duration) a.currentTime = at % a.duration; }, { once: true });
+    a.play().then(() => { pending = false; show(); fade(a, VOL, FADE_IN); }).catch((e) => { if (e && e.name === 'NotAllowedError') blocked(a); });
+    return a;
+  }
+  function play() { if (on && !hidden && !cur) cur = start(TRACK[isle], resume && resume.name === TRACK[isle] ? resume.t : 0); }
+  function setOn(v) {
+    on = v; pending = false;
+    try { localStorage.setItem('qa-music', v ? '1' : '0'); } catch (e) { /* ignore */ }
+    if (v) play(); else { stop(cur, 700); cur = null; }
+    show();
+  }
+  btn.addEventListener('click', () => { if (on && pending) { pending = false; cur = null; play(); show(); } else setOn(!on); });
+  const kick = (e) => { if (!on || !pending || (e.target && e.target.closest && e.target.closest('#musicBtn'))) return; pending = false; cur = null; play(); show(); };
+  for (const ev of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(ev, kick, { capture: true });
+  // safety net: if the song ever stops on its own (the end of a file some hosts can't seek in, a network hiccup), start it again
+  setInterval(() => {
+    if (!on || pending || hidden) return;
+    if (!cur || cur.ended || (cur.paused && !cur._dead)) { const old = cur; cur = null; if (old) stop(old, 200); play(); }
+  }, 2000);
+  document.addEventListener('visibilitychange', () => {
+    hidden = document.hidden;
+    if (!on) return;
+    if (hidden) { if (cur) resume = { name: cur._name, t: cur.currentTime }; const old = cur; cur = null; stop(old, 500); }
+    else play();
+  });
+  return {
+    island(i) { isle = i; resume = null; if (!on || hidden || pending) return; if (cur && cur._name === TRACK[i]) return; const old = cur; cur = start(TRACK[i]); stop(old); },
+    init(i) { isle = i; show(); play(); },
+    now() { return (cur ? cur._name + ' vol ' + cur.volume.toFixed(2) + ' t ' + cur.currentTime.toFixed(1) + (cur.paused ? ' paused' : ' playing') : (on ? (pending ? 'on, waiting for first click' : 'on, idle') : 'off')); },
+  };
+})();
+music.init(cur);
+
 /* ---------- travel between islands ---------- */
 let stage = { travel(from, to, cb) { cb.swap(); setTimeout(cb.done, 200); } };
 let busy = false, queued = null;
@@ -189,7 +248,7 @@ function goTo(i) {
   cur = i; updateWhere();
   try { history.replaceState(null, '', '#' + sections[i].id); } catch (e) { /* ignore */ }
   stage.travel(from, i, {
-    swap() { paintBar(i); },
+    swap() { paintBar(i); music.island(i); },
     done() {
       document.body.classList.remove('travel'); showCard(i);
       setTimeout(() => { busy = false; const q = queued; queued = null; if (q !== null && q !== cur) goTo(q); }, 300);
@@ -233,7 +292,7 @@ let saved = null;
 try { saved = localStorage.getItem('qa-lang'); } catch (e) { /* ignore */ }
 sectionsReady = true; paintBar(cur); updateWhere(); showCard(cur);
 if (saved === 'id') setLang('id');
-window.__nav = { goTo, get cur() { return cur; }, get busy() { return busy; }, setTab: (k) => setTab(curPanel(), k), cardStep: (d) => cardStep(curPanel(), d), layout: relayout };
+window.__nav = { music: () => music.now(), goTo, get cur() { return cur; }, get busy() { return busy; }, setTab: (k) => setTab(curPanel(), k), cardStep: (d) => cardStep(curPanel(), d), layout: relayout };
 
 /* ---------- loading screen ---------- */
 const loader = document.getElementById('loader'), bar = document.getElementById('loadBar');

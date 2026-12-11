@@ -248,3 +248,11 @@
 #snapsi .panel::before { transform: rotate(-.6deg); }
 #contact .panel::before { transform: rotate(-.5deg); }
 #about .panel::before { transform: rotate(.4deg); }
+
+/* logbook: the quote looks handwritten on the page */
+#about .quote { background: rgba(255, 240, 122, .35); border-left: 0; border-radius: 2px; transform: rotate(-.6deg); box-shadow: 0 2px 4px rgba(0, 0, 0, .08); }
+#about .quote p { font: 700 21px/1.25 "Caveat", cursive; color: #1d3f78; }
+#about .quote cite { font: 600 16px "Caveat", cursive; color: #5a6680; }
+#about .tab:nth-child(4), #about .tab:nth-child(4)[aria-selected="true"] { background: #ffd9a8; transform: rotate(.8deg); }
+#about .tab:nth-child(5), #about .tab:nth-child(5)[aria-selected="true"] { background: #c9e4ff; transform: rotate(-1deg); }
+#about .tab:nth-child(4)[aria-selected="true"], #about .tab:nth-child(5)[aria-selected="true"] { transform: rotate(0) translateY(-3px); }
