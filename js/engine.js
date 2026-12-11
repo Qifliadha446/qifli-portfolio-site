@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+import * as THREE from 'three';
 export { THREE };
 
 export function rng(seed) {
@@ -20,6 +20,26 @@ function prismGeo() {
   const tris = [A, B, C, a, c, b, A, a, b, A, b, B, A, C, c, A, c, a, B, b, c, B, c, C];
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(tris.flat(), 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+// a sail: right triangle, the right angle at the origin, x along the boom, y up the mast
+function sailGeo() {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
+  g.computeVertexNormals();
+  return g;
+}
+// a small boat hull: pointed bow at +x, flat transom at -x, narrower keel
+function hullGeo() {
+  const T = [[-.5, .5, -.4], [.2, .5, -.5], [.5, .5, 0], [.2, .5, .5], [-.5, .5, .4]];
+  const B = [[-.42, -.5, -.2], [.15, -.5, -.25], [.45, -.5, 0], [.15, -.5, .25], [-.42, -.5, .2]];
+  const v = [];
+  for (let i = 1; i < 4; i++) v.push(...T[0], ...T[i], ...T[i + 1], ...B[0], ...B[i + 1], ...B[i]);
+  for (let i = 0; i < 5; i++) { const j = (i + 1) % 5; v.push(...T[i], ...B[i], ...B[j], ...T[i], ...B[j], ...T[j]); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
   g.computeVertexNormals();
   return g;
 }
@@ -60,28 +80,28 @@ export function makeGeos() {
     torus: new THREE.TorusGeometry(.5, .06, 6, 24),
     ring: new THREE.TorusGeometry(.5, .018, 6, 48),
     wing: wingGeo(),
+    sail: sailGeo(),
+    hull: hullGeo(),
   };
 }
 
 export function makeMats() {
-  const data = new Uint8Array([70, 70, 70, 255, 150, 150, 150, 255, 255, 255, 255, 255]);
-  const grad = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
-  grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
-  const toon = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: grad });
-  const toon2 = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: grad, side: THREE.DoubleSide });
-  const glow = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
-  const cloud = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: grad, emissive: '#9c8678' });
+  // soft matte "painted toy" materials; glow materials are HDR so bloom picks them up
+  const std = (o = {}) => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .86, metalness: 0, ...o });
+  const toon = std(), toon2 = std({ side: THREE.DoubleSide });
+  const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 3.4, 3.4) });
+  const cloud = std({ roughness: 1, emissive: new THREE.Color('#8a7c78') });
   const cache = new Map();
   return {
-    grad, toon, toon2, glow, cloud,
+    toon, toon2, glow, cloud,
     solid(c) {
       const k = 'c' + c;
-      if (!cache.has(k)) cache.set(k, new THREE.MeshToonMaterial({ color: c, gradientMap: grad }));
+      if (!cache.has(k)) cache.set(k, std({ color: c }));
       return cache.get(k);
     },
     lit(c) {
       const k = 'g' + c;
-      if (!cache.has(k)) cache.set(k, new THREE.MeshBasicMaterial({ color: c, toneMapped: false }));
+      if (!cache.has(k)) { const m = new THREE.MeshBasicMaterial({ color: c }); m.color.multiplyScalar(3.4); cache.set(k, m); }
       return cache.get(k);
     },
   };
@@ -97,11 +117,12 @@ export class Kit {
     (this.items[type] || (this.items[type] = [])).push([x, y, z, sx, sy, sz, color, rx, ry, rz]);
   }
   build(scene, geos, mats) {
+    this.meshes = [];
     for (const key of Object.keys(this.items)) {
       const glow = key.startsWith('g:');
       const gname = glow ? key.slice(2) : key;
       const list = this.items[key];
-      const mat = glow ? mats.glow : gname === 'cloud' ? mats.cloud : (gname === 'wing' ? mats.toon2 : mats.toon);
+      const mat = glow ? mats.glow : gname === 'cloud' ? mats.cloud : (gname === 'wing' || gname === 'sail' || gname === 'hull' ? mats.toon2 : mats.toon);
       const m = new THREE.InstancedMesh(geos[gname === 'cloud' ? 'sphere' : gname], mat, list.length);
       list.forEach((it, i) => {
         dummy.position.set(it[0], it[1], it[2]);
@@ -112,7 +133,8 @@ export class Kit {
         m.setColorAt(i, _c.set(it[6]));
       });
       m.computeBoundingSphere();
-      scene.add(m);
+      if (!glow) { m.receiveShadow = true; m.castShadow = gname !== 'cloud'; }
+      scene.add(m); this.meshes.push(m);
     }
     this.items = {};
   }
@@ -127,10 +149,11 @@ export class Dyn {
     if (!this.b[name]) {
       const glow = name.startsWith('g:');
       const g = this.geos[glow ? name.slice(2) : name];
-      const mat = glow ? this.mats.glow : (name === 'wing' ? this.mats.toon2 : this.mats.toon);
+      const mat = glow ? this.mats.glow : (name === 'wing' || name === 'sail' || name === 'hull' || name === 'paperPlane' || name === 'envelope' ? this.mats.toon2 : this.mats.toon);
       const m = new THREE.InstancedMesh(g, mat, cap);
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       m.frustumCulled = false; m.count = 0;
+      if (!glow) { m.castShadow = true; m.receiveShadow = true; }
       this.scene.add(m);
       this.b[name] = m;
     }
@@ -190,7 +213,7 @@ export class Waters {
         }`,
       vertexColors: true,
     });
-    const m = new THREE.Mesh(g, this.mat); m.position.y = 0.06; scene.add(m);
+    const m = new THREE.Mesh(g, this.mat); m.position.y = 0.17; scene.add(m);
 
     const fp = [], fu = [], fc = [];
     for (const [x, y, z, w, h, ry, color] of this.falls) {
@@ -244,81 +267,31 @@ export function signMesh(text, { w = 4, h = 1.2, bg = '#1c2140', fg = '#ff5c8a',
   return m;
 }
 
-/* Sky dome with gradient, sun and soft glow. */
+/* Sky dome: gradient, sun or moon disc, soft glow, optional stars. */
 export function makeSky() {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
       top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, bot: { value: new THREE.Color() },
       sunCol: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, .2, -1).normalize() },
+      disc: { value: 1 }, stars: { value: 0 }, time: { value: 0 },
     },
     vertexShader: `varying vec3 vD; void main(){ vD=normalize(position); vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position=p.xyww; }`,
-    fragmentShader: `uniform vec3 top,mid,bot,sunCol; uniform vec3 sunDir; varying vec3 vD;
-      void main(){ float h=vD.y; vec3 c = h>0.0 ? mix(mid,top,pow(clamp(h,0.,1.),.55)) : mix(mid,bot,pow(clamp(-h,0.,1.),.45));
-        float d=max(dot(normalize(vD),sunDir),0.0);
-        c += sunCol*pow(d,40.0)*.35 + sunCol*pow(d,6.0)*.12;
-        c = mix(c, sunCol*1.3, smoothstep(.9988,.9993,d));
+    fragmentShader: `uniform vec3 top,mid,bot,sunCol; uniform vec3 sunDir; uniform float disc, stars, time; varying vec3 vD;
+      float h3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
+      void main(){ vec3 d=normalize(vD); float h=d.y; vec3 c = h>0.0 ? mix(mid,top,pow(clamp(h,0.,1.),.55)) : mix(mid,bot,pow(clamp(-h,0.,1.),.45));
+        float s=max(dot(d,sunDir),0.0);
+        c += sunCol*pow(s,40.0)*.45 + sunCol*pow(s,5.0)*.16;
+        c = mix(c, sunCol*2.2, smoothstep(.9986,.9991,s)*disc);
+        if (stars > 0.0) {
+          vec3 g=floor(d*260.0); float r=h3(g);
+          float tw=.6+.4*sin(time*2.0+r*40.0);
+          float st=step(.9965,r)*smoothstep(.0,.25,h)*tw;
+          c += vec3(st)*stars*1.6;
+        }
         gl_FragColor=vec4(c,1.0); }`,
   });
-  const m = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 16), mat);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), mat);
   m.renderOrder = -10; m.frustumCulled = false;
   return m;
-}
-
-/* Ink outline + screentone post pass. */
-export function makePost(renderer) {
-  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
-  rt.depthTexture = new THREE.DepthTexture(4, 4);
-  const mat = new THREE.ShaderMaterial({
-    uniforms: {
-      tColor: { value: rt.texture }, tDepth: { value: rt.depthTexture }, res: { value: new THREE.Vector2() },
-      near: { value: .5 }, far: { value: 2000 }, px: { value: 1 }, ink: { value: new THREE.Color('#2b2320') },
-      tone: { value: .2 }, time: { value: 0 }, warm: { value: new THREE.Color('#ffb98a') },
-    },
-    vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-    fragmentShader: `uniform sampler2D tColor, tDepth; uniform vec2 res; uniform float near, far, px, tone, time; uniform vec3 ink, warm; varying vec2 vUv;
-      float lin(vec2 uv){ float d=texture2D(tDepth,uv).x; float z=d*2.0-1.0; return (2.0*near*far)/(far+near-z*(far-near)); }
-      float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
-      void main(){
-        vec2 o=px/res; float raw=texture2D(tDepth,vUv).x;
-        vec3 c=texture2D(tColor,vUv).rgb;
-        float d0=lin(vUv);
-        float dl=lin(vUv-vec2(o.x,0.)), dr=lin(vUv+vec2(o.x,0.)), du=lin(vUv+vec2(0.,o.y)), dd=lin(vUv-vec2(0.,o.y));
-        float lap=(abs(dl+dr-2.0*d0)+abs(du+dd-2.0*d0))/d0;
-        float eD=smoothstep(.03,.09,lap);
-        vec3 cl=texture2D(tColor,vUv-vec2(o.x,0.)).rgb, cr=texture2D(tColor,vUv+vec2(o.x,0.)).rgb, cu=texture2D(tColor,vUv+vec2(0.,o.y)).rgb, cd=texture2D(tColor,vUv-vec2(0.,o.y)).rgb;
-        vec3 sc=sqrt(max(c,0.)); float cE=length(sqrt(max(cl,0.))-sqrt(max(cr,0.)))+length(sqrt(max(cu,0.))-sqrt(max(cd,0.)));
-        float eC=smoothstep(.22,.5,cE);
-        float fade=1.0-smoothstep(150.0,420.0,d0);
-        float sky=step(.99999,raw);
-        float e=max(eD,eC*.7)*fade*(1.0-sky*0.0);
-        float L=dot(sc,vec3(.299,.587,.114));
-        vec2 p=gl_FragCoord.xy/(px*4.5); p=mat2(.7071,-.7071,.7071,.7071)*p;
-        float dd2=length(fract(p)-.5);
-        float r=smoothstep(.62,.2,L)*.42;
-        float dots=1.0-smoothstep(r-.06,r+.06,dd2);
-        c*=1.0-tone*dots*(1.0-sky)*fade;
-        c=mix(c,ink*.25,clamp(e,0.,1.)*.92);
-        vec2 q=vUv-.5; c*=1.0-dot(q,q)*.35; c+=warm*.025*(1.0-vUv.y);
-        c+=(h(gl_FragCoord.xy+fract(time))-.5)*.012;
-        gl_FragColor=vec4(c,1.0);
-        #include <colorspace_fragment>
-      }`,
-    depthTest: false, depthWrite: false,
-  });
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
-  const scene = new THREE.Scene(); scene.add(quad);
-  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  return {
-    rt, mat,
-    setSize(w, h, dpr) {
-      rt.setSize(Math.round(w * dpr), Math.round(h * dpr));
-      mat.uniforms.res.value.set(Math.round(w * dpr), Math.round(h * dpr));
-      mat.uniforms.px.value = Math.max(1, dpr * .85);
-    },
-    render(r, s, c, t) {
-      mat.uniforms.near.value = c.near; mat.uniforms.far.value = c.far; mat.uniforms.time.value = t;
-      r.setRenderTarget(rt); r.render(s, c); r.setRenderTarget(null); r.render(scene, cam);
-    },
-  };
 }

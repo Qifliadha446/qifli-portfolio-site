@@ -1,22 +1,22 @@
-# Qifli Adha · portfolio
+# Muhammad Qifli Adha · portfolio
 
-A static portfolio site: a scroll-driven flight across eight hand-drawn floating islands, built with Three.js. No build step and no dependencies to install.
+My portfolio site: a journey across eight floating islands, one per section, built with Three.js. Each island is its own little world (a fantasy dawn, a training ground, a night market, a neon city, a foggy old town, a guild town, a campus and a harbour), and each card is styled like an object from that world.
 
-## Put it online with GitHub Pages
+No build step and nothing to install. English by default, with an Indonesian toggle.
 
-1. On GitHub, create a new public repository named exactly `Qifliadha446.github.io`.
-2. Upload everything in this folder to the root of that repository, keeping the folder structure (`index.html`, `css/`, `js/`, `assets/`, `.nojekyll`). Three.js loads from the jsDelivr CDN.
-3. Go to Settings → Pages. Under "Build and deployment", choose "Deploy from a branch", pick `main` and `/ (root)`, and save.
-4. After a minute or two the site is live at https://qifliadha446.github.io
+Live: https://qifliadha446.github.io/qifli-portfolio-site/
 
-To update the site later, edit the files and push again.
+## How it works
 
-## Run it on your computer
+- One island per page. Scroll on the island (or use the arrow keys or the top bar) to travel to the next one.
+- Scroll on a card to go through its tabs and pages.
+- Quick view opens the whole CV as one plain page with no 3D.
 
-The site uses JavaScript modules, so it needs a small local server. Opening the file by double-clicking won't work.
+## Run it locally
+
+The site uses JavaScript modules, so it needs a small local server:
 
 ```
-cd path/to/this/folder
 python -m http.server 8000
 ```
 
@@ -26,28 +26,20 @@ Then open http://localhost:8000
 
 | What | File |
 |---|---|
-| All English text | `index.html` |
-| Indonesian text | `js/i18n.js` (same keys as the `data-i18n` attributes in `index.html`) |
-| Colours, fonts, layout | `css/site.css` |
-| The islands (buildings, people, animals, water) | `js/islands.js`, one function per island |
-| Renderer, ink outlines, screentone, sky | `js/engine.js` |
-| Camera flight, time of day, language switch | `js/main.js` |
-| CV download | `assets/Qifli_Adha_CV.pdf` |
+| English text | `index.html` |
+| Indonesian text | `js/i18n.js` |
+| Layout, top bar, cards | `css/site.css` |
+| Each island's card style | `css/themes.css` |
+| Fonts (self-hosted) | `fonts/`, `css/fonts.css` |
+| The islands | `js/islands.js`, one function per island |
+| Sky, light, backdrops, transitions per world | `js/worlds.js` |
+| Navigation, camera, travel | `js/main.js` |
+| Rendering and post-processing | `js/engine.js`, `js/post.js` |
+| 3D models | `assets/models/` (my own Blender models plus CC0 kits) |
+| CV | `assets/Qifli_Adha_CV.pdf` |
 
-## Add Snapsi screenshots
+## Credits
 
-1. Put the images in `assets/snapsi/` (PNG or JPG, about 1080 px tall is plenty).
-2. In `js/main.js`, fill in the list at the top:
-
-```js
-const SNAPSI_SHOTS = ['assets/snapsi/home.png', 'assets/snapsi/payment.png', 'assets/snapsi/print.png'];
-```
-
-The gallery appears in the Snapsi section automatically.
-
-## Performance notes
-
-- Phones and low-core devices get about half the people and decorations, and a lower render resolution.
-- If the frame rate drops, the site lowers its resolution by itself.
-- Visitors who turn on "reduce motion" get a still world that only moves when they scroll.
-- Without WebGL, the page shows a plain sky gradient and all the text still works.
+- 3D: Three.js, pmndrs postprocessing, N8AO (ISC licence, in `js/vendor`).
+- Models: my own Blender models, plus free CC0 models by KayKit (Kay Lousberg), Kenney and Quaternius.
+- Fonts: Bricolage Grotesque, Plus Jakarta Sans, Courier Prime, Special Elite, Caveat, Permanent Marker, Cinzel and JetBrains Mono, all under the SIL Open Font License, via Fontsource.

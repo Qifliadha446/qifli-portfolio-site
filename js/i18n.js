@@ -1,5 +1,6 @@
 // Bahasa Indonesia. English lives in index.html and is read from the page on load.
 export const ID = {
+  'nav.home': 'Beranda',
   'nav.about': 'Tentang',
   'nav.ai': 'Lab AI',
   'nav.security': 'Keamanan',
@@ -20,9 +21,9 @@ export const ID = {
   'hero.cta': 'Lihat karya saya',
   'cta.cv': 'Unduh CV',
   'hero.contact': 'Kontak',
-  'hero.hint': 'Gulir untuk terbang ke pulau berikutnya',
+  'hero.hint': 'Gulir untuk pindah ke dunia berikutnya',
 
-  'about.kicker': 'Pulau 2 · dojo latihan',
+  'about.kicker': 'Bab 2 · Tempat latihan',
   'about.title': 'Tentang saya',
   'about.p1': 'Saya Qifli. Umur saya 21, saya dari Indonesia, dan saya kuliah rekayasa perangkat lunak di Asia Pacific University, Kuala Lumpur.',
   'about.p2': 'Yang paling saya suka adalah membangun sesuatu dari awal sampai selesai, yang benar-benar dipakai orang. Karya terbesar saya sejauh ini adalah Snapsi, aplikasi Android yang menjalankan bisnis photo booth saya sendiri. Aplikasinya menerima pembayaran, mengambil foto, mencetaknya di printer thermal lewat driver yang saya tulis sendiri, lalu mengirim fotonya ke HP tamu tanpa internet.',
@@ -35,7 +36,7 @@ export const ID = {
   'about.now': 'Saat ini',
   'about.nowV': 'Magang IT Support dan Document Management di Rahamaniya Builders Sdn Bhd',
 
-  'snapsi.kicker': 'Pulau 3 · pasar malam · proyek pribadi',
+  'snapsi.kicker': 'Bab 3 · Pasar malam · proyek pribadi',
   'snapsi.lede': 'Aplikasi Android offline yang menjalankan photo booth berbayar di satu tablet: pembayaran QRIS, pengambilan foto, cetak strip foto dengan printer thermal, dan unduhan foto ke HP tamu lewat Wi-Fi lokal. Tanpa internet, tanpa server. Saya membuatnya untuk bisnis photo booth saya sendiri di Indonesia.',
   'snapsi.s1': 'rilis 9 Des 2026',
   'snapsi.s2': 'baris kode',
@@ -49,9 +50,9 @@ export const ID = {
   'snapsi.b4': '369 unit test, screenshot test Robolectric di 5 ukuran layar, dan 0 error lint. Logika bisnisnya ditulis dalam Kotlin murni, jadi bisa dites di JVM.',
   'snapsi.b5': 'APK rilis yang ditandatangani dan dioptimasi R8, sekitar 4,4 MB, ditambah buku panduan dwibahasa berisi 30 dokumen untuk staf, desainer, dan developer.',
   'snapsi.note': '<b>Status jujur:</b> Snapsi belum dites di tablet dan printer booth yang asli. Itu langkah berikutnya.',
-  'snapsi.gh': 'GitHub saya',
+  'snapsi.gh': 'Snapsi di GitHub',
 
-  'ai.kicker': 'Pulau 4 · distrik neon',
+  'ai.kicker': 'Bab 4 · Distrik neon',
   'ai.title': 'AI di perangkat saya sendiri',
   'ai.p1': 'Saya menjalankan model bahasa dengan Ollama di laptop saya sendiri yang punya GPU 16 GB. Saya mengatur model Mistral Nemo ke context window 16K yang muat di sekitar 8 GB, jadi model berjalan sepenuhnya di GPU.',
   'ai.p2': 'Berikutnya, saya merencanakan PC server rumahan dengan dua kartu RTX 3090 bekas.',
@@ -68,7 +69,7 @@ export const ID = {
   'ai.b4': 'Versi pertama berjalan di Landbot. Saat Landbot mengunci paket gratisnya, saya membangun ulang seluruh bot di Typebot.',
   'ai.b5': 'Mengetes semua jalur percakapan sebelum rilis, merekam video demo, dan menulis bagian metodologi di laporan.',
 
-  'sec.kicker': 'Pulau 5 · gang detektif',
+  'sec.kicker': 'Bab 5 · Gang berkas kasus',
   'sec.title': 'Keamanan dan jaringan',
   'sec.h1': 'Penilaian kerentanan Windows dan forensik memori',
   'sec.meta1': 'Tim 4 orang · November 2026 · bagian saya: penilaian kerentanan dan forensik memori',
@@ -83,7 +84,7 @@ export const ID = {
   'sec.b7': 'Mencatat log troubleshooting, mulai dari interface yang mati (lupa no shutdown atau clock rate) sampai ipv6config yang menimpa default gateway IPv4.',
   'sec.b8': 'Memasang server MCP open source yang menghubungkan Packet Tracer ke aplikasi desktop Claude, memperbaiki bridge yang offline dan bentrok jendela ganda, lalu menulis panduan instalasi untuk teman.',
 
-  'q.kicker': 'Pulau 6 · balai guild',
+  'q.kicker': 'Bab 6 · Kota guild',
   'q.title': 'Proyek tim',
   'q.h1': 'CodeQuest: platform e-learning bergaya game',
   'q.meta': 'Tim 5 orang · 2026 · bagian saya: modul admin',
@@ -104,7 +105,7 @@ export const ID = {
   'q.c3t': 'Website responsif',
   'q.c3': 'Situs front-end yang menyesuaikan ukuran layar, dengan fitur interaktif berbasis scroll.',
 
-  'ac.kicker': 'Pulau 7 · akademi',
+  'ac.kicker': 'Bab 7 · Akademi',
   'ac.title': 'Pengalaman dan pendidikan',
   'ac.h1': 'Magang IT Support dan Document Management',
   'ac.meta1': 'Rahamaniya Builders Sdn Bhd, Rawang · 7 Des 2026 sampai 26 Feb 2027',
@@ -129,15 +130,37 @@ export const ID = {
   'sk.hwV': 'Pemasangan RAM dan SSD, pembersihan laptop',
   'ac.lead': 'Lainnya: mengatur logistik acara se-kampus untuk semua mahasiswa internasional, dalam tim berisi 10 sampai 15 orang.',
 
-  'ct.kicker': 'Pulau 8 · kantor pos pelabuhan',
+  'ct.kicker': 'Bab 8 · Pelabuhan',
   'ct.title': 'Mari ngobrol',
   'ct.p1': 'Saya terbuka untuk magang selama kuliah dan kerja penuh waktu setelah lulus, di bidang pengembangan Android dan software, QA dan testing, IT support, IT operations, dan jaringan. Cara tercepat menghubungi saya adalah lewat email.',
   'ct.copy': 'Salin',
   'ct.copied': 'Tersalin',
-  'ct.foot': 'Dibuat sendiri dengan Three.js. Setiap pulau, orang, dan kucing digambar lewat kode. © 2026 Muhammad Qifli Adha',
+  'ct.foot': 'Dibuat sendiri dengan Three.js. Dunia, keramaian, dan kucingnya dibuat lewat kode; pohon, properti kota, dan para petualang adalah model CC0 gratis dari KayKit (Kay Lousberg), Kenney, dan Quaternius. Ambient occlusion oleh N8AO. © 2026 Muhammad Qifli Adha',
+  'tab.me': 'Saya',
+  'tab.goals': 'Tujuan',
+  'tab.facts': 'Fakta singkat',
+  'tab.overview': 'Ringkasan',
+  'tab.built': 'Yang saya buat',
+  'tab.testing': 'Pengujian dan rilis',
+  'tab.setup': 'Perangkat saya',
+  'tab.chatbot': 'Chatbot kampus',
+  'tab.vuln': 'Kerentanan dan forensik',
+  'tab.network': 'Membangun jaringan',
+  'tab.codequest': 'CodeQuest',
+  'tab.side': 'Proyek sampingan',
+  'tab.intern': 'Magang',
+  'tab.edu': 'Pendidikan',
+  'tab.certs': 'Sertifikat',
+  'tab.skills': 'Keahlian',
+  'ui.travel': 'Gulir di pulau untuk pindah',
+  'ui.quick': 'Tampilan cepat',
+  'ui.load': 'Menyiapkan dunia',
+  'ui.close': 'Tutup',
+  'ui.chapter': 'Bab',
+  'ui.quickNote': 'Versi teks satu halaman, tanpa 3D.',
 };
 
 export const NAMES = {
-  en: ['Departure platform', 'Training dojo', 'Pasar malam', 'Neon district', "Investigator's alley", 'Guild hall', 'Academy', 'Harbour post office'],
-  id: ['Peron keberangkatan', 'Dojo latihan', 'Pasar malam', 'Distrik neon', 'Gang detektif', 'Balai guild', 'Akademi', 'Kantor pos pelabuhan'],
+  en: ['Departure', 'Training ground', 'Pasar malam', 'Neon district', 'Case-file alley', 'Guild town', 'Academy', 'Harbour'],
+  id: ['Keberangkatan', 'Tempat latihan', 'Pasar malam', 'Distrik neon', 'Gang berkas kasus', 'Kota guild', 'Akademi', 'Pelabuhan'],
 };
