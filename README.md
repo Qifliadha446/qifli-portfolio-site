@@ -8,7 +8,8 @@ Live: https://qifliadha446.github.io/qifli-portfolio-site/
 
 ## How it works
 
-- One island per page. Scroll on the island (or use the arrow keys or the top bar) to travel to the next one.
+- The site opens on a night sky where each world is a star. Press Follow the stars, or click a star to go straight to that island.
+- One island per page. Scroll on the island (or use the arrow keys or the top bar) to travel: the view zooms out to the stars, a comet hops to the next star, then zooms into the next island.
 - Scroll on a card to go through its tabs and pages.
 - Quick view opens the whole CV as one plain page with no 3D.
 

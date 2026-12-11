@@ -231,15 +231,17 @@ const music = (() => {
   return {
     island(i) { isle = i; resume = null; if (!on || hidden || pending) return; if (cur && cur._name === TRACK[i]) return; const old = cur; cur = start(TRACK[i]); stop(old); },
     init(i) { isle = i; show(); play(); },
+    unlock() { if (on && pending) { pending = false; cur = null; play(); show(); } },
     now() { return (cur ? cur._name + ' vol ' + cur.volume.toFixed(2) + ' t ' + cur.currentTime.toFixed(1) + (cur.paused ? ' paused' : ' playing') : (on ? (pending ? 'on, waiting for first click' : 'on, idle') : 'off')); },
   };
 })();
 music.init(cur);
 
 /* ---------- travel between islands ---------- */
+let gate = true; // the opening screen is up until the visitor presses Begin
 let stage = { travel(from, to, cb) { cb.swap(); setTimeout(cb.done, 200); } };
 let busy = false, queued = null;
-function goTo(i) {
+function goTo(i, opts = {}) {
   i = Math.max(0, Math.min(N_ISLES - 1, i));
   if (busy) { queued = i; return; }
   if (i === cur) { nudge(curPanel()); return; }
@@ -247,7 +249,7 @@ function goTo(i) {
   const from = cur; hideCard(from);
   cur = i; updateWhere();
   try { history.replaceState(null, '', '#' + sections[i].id); } catch (e) { /* ignore */ }
-  stage.travel(from, i, {
+  (opts.instant && stage.jump ? stage.jump : stage.travel)(from, i, {
     swap() { paintBar(i); music.island(i); },
     done() {
       document.body.classList.remove('travel'); showCard(i);
@@ -263,6 +265,7 @@ wNext.addEventListener('click', () => goTo(cur + 1));
 // one gesture = one step: a burst of wheel events (trackpad inertia, a fast spin) counts once
 let wAcc = 0, wLast = 0, wLock = false;
 window.addEventListener('wheel', (e) => {
+  if (gate) { e.preventDefault(); return; }
   if (quick.open) return;
   e.preventDefault();
   const now = performance.now(), gap = now - wLast; wLast = now;
@@ -276,6 +279,7 @@ window.addEventListener('wheel', (e) => {
   if (panel) cardStep(panel, dir); else goTo(cur + dir);
 }, { passive: false });
 window.addEventListener('keydown', (e) => {
+  if (gate) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const k = starEls.indexOf(document.activeElement); begin(k >= 0 ? k : 0); } return; }
   if (quick.open || e.altKey || e.ctrlKey || e.metaKey) return;
   const onButton = e.target.closest && e.target.closest('button, a, input, textarea');
   const k = e.key;
@@ -294,10 +298,226 @@ sectionsReady = true; paintBar(cur); updateWhere(); showCard(cur);
 if (saved === 'id') setLang('id');
 window.__nav = { music: () => music.now(), goTo, get cur() { return cur; }, get busy() { return busy; }, setTab: (k) => setTab(curPanel(), k), cardStep: (d) => cardStep(curPanel(), d), layout: relayout };
 
-/* ---------- loading screen ---------- */
-const loader = document.getElementById('loader'), bar = document.getElementById('loadBar');
-function progress(p) { bar.style.transform = `scaleX(${p})`; }
-function doneLoading() { progress(1); setTimeout(() => loader.classList.add('gone'), 250); }
+/* ---------- opening screen: a night sky where each world lights up as a star ---------- */
+const loader = document.getElementById('loader'), beginBtn = document.getElementById('begin'), lcount = document.getElementById('lcount');
+const constel = document.getElementById('constel'), peek = document.getElementById('peek');
+const SVGNS = 'http://www.w3.org/2000/svg';
+const STARS = [[70, 228], [190, 140], [318, 196], [442, 86], [566, 168], [690, 74], [812, 172], [930, 104]];
+const cLines = document.getElementById('clines'), cStars = document.getElementById('cstars');
+// one colour per island: dawn gold, training green, lantern red, neon pink, police blue, guild violet, campus teal, harbour sunset
+const SCOL = [['#ffbf4d', '#fff1c9'], ['#7fe07a', '#e6ffdc'], ['#ff5f3d', '#ffe0d4'], ['#ff3fa4', '#ffd9ee'], ['#5b8cff', '#dfe8ff'], ['#a57bff', '#ece2ff'], ['#2fd6c3', '#d6fff9'], ['#ff9468', '#ffe6da']];
+const cDefs = constel.querySelector('defs');
+const svgEl = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+SCOL.forEach(([c, k], i) => {
+  const g = svgEl('radialGradient', { id: 'sg' + i });
+  g.append(svgEl('stop', { offset: 0, 'stop-color': k }), svgEl('stop', { offset: .35, 'stop-color': c, 'stop-opacity': .6 }), svgEl('stop', { offset: 1, 'stop-color': c, 'stop-opacity': 0 }));
+  cDefs.appendChild(g);
+  if (i) {
+    const [x1, y1] = STARS[i - 1], [x2, y2] = STARS[i], l = svgEl('linearGradient', { id: 'sl' + i, gradientUnits: 'userSpaceOnUse', x1, y1, x2, y2 });
+    l.append(svgEl('stop', { offset: 0, 'stop-color': SCOL[i - 1][0] }), svgEl('stop', { offset: 1, 'stop-color': c }));
+    cDefs.appendChild(l);
+  }
+});
+const starEls = STARS.map(([x, y], i) => {
+  if (i) {
+    const [px, py] = STARS[i - 1], l = svgEl('line', { x1: px, y1: py, x2: x, y2: y, stroke: `url(#sl${i})` });
+    l.style.setProperty('--len', Math.hypot(x - px, y - py).toFixed(1)); cLines.appendChild(l);
+  }
+  const below = i % 2 === 0;
+  const g = svgEl('g', { class: below ? 'cs dn' : 'cs', transform: `translate(${x} ${y})` });
+  g.style.setProperty('--d', (i * 0.37 % 2).toFixed(2) + 's'); g.style.setProperty('--c', SCOL[i][0]); g.style.setProperty('--k', SCOL[i][1]);
+  g.innerHTML = `<g class="vis"><circle class="halo" r="34" fill="url(#sg${i})"/><circle class="ring" r="9"/><path class="spark" d="M0-15C1.4-4 4-1.4 15 0 4 1.4 1.4 4 0 15-1.4 4-4 1.4-15 0-4-1.4-1.4-4 0-15z"/><circle class="dot" r="3.2"/></g>`
+    + `<text class="num" y="${below ? 40 : -30}">${String(i + 1).padStart(2, '0')}</text><text class="nm" y="${below ? 58 : -46}"></text><circle class="hit" r="32"/>`;
+  g.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') showPeek(i); });
+  g.addEventListener('pointerleave', hidePeek);
+  g.addEventListener('focus', () => showPeek(i)); g.addEventListener('blur', hidePeek);
+  g.addEventListener('click', () => begin(i));
+  cStars.appendChild(g); return g;
+});
+
+// hovering a world's star shows a small picture of that island
+const peekImg = peek.querySelector('img'), peekNum = peek.querySelector('.pnum'), peekName = peek.querySelector('.pname'), peekSec = peek.querySelector('.psec'), peekGo = peek.querySelector('.pgo');
+function showPeek(i) {
+  if (!loader.classList.contains('ready') || !gate) return;
+  const r = starEls[i].querySelector('.hit').getBoundingClientRect(), L = loader.getBoundingClientRect();
+  peekImg.src = `assets/thumbs/w${i}.webp`;
+  peekNum.textContent = String(i + 1).padStart(2, '0'); peekName.textContent = NAMES[lang][i];
+  peekSec.textContent = navLinks[i] ? navLinks[i].textContent.trim() : '';
+  peekGo.textContent = T('ui.fly') || 'Click to fly there';
+  peek.style.setProperty('--c', SCOL[i][0]);
+  const left = i >= 4; // the picture pops out beside the star, towards the middle of the screen
+  peek.classList.toggle('left', left);
+  peek.style.left = (left ? r.left - 8 : r.right + 8) - L.left + 'px';
+  peek.style.top = (r.top + r.height / 2 - L.top) + 'px';
+  peek.classList.add('show'); starEls.forEach((g, k) => g.classList.toggle('hot', k === i));
+}
+function hidePeek() { peek.classList.remove('show'); starEls.forEach((g) => g.classList.remove('hot')); }
+
+let lit = 0, target = 0, litTimer = 0, ready = false;
+function lightNext() {
+  litTimer = 0;
+  if (lit >= target) return;
+  const g = starEls[lit]; g.querySelector('.nm').textContent = NAMES[lang][lit]; g.classList.add('on');
+  if (lit) cLines.children[lit - 1].classList.add('on');
+  lit++; lcount.textContent = `${lit} / 8`;
+  if (lit < target) litTimer = setTimeout(lightNext, 240);
+  else if (lit === 8 && ready) setTimeout(openGate, 450);
+}
+function progress(p) { target = Math.max(target, Math.min(8, Math.round(p * 8))); if (!litTimer) litTimer = setTimeout(lightNext, lit ? 240 : 500); }
+function openGate() {
+  loader.classList.add('ready'); beginBtn.tabIndex = 0;
+  starEls.forEach((g, i) => { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', NAMES[lang][i]); });
+  beginBtn.focus({ preventScroll: true, focusVisible: false });
+}
+// browsers only allow sound after a click, tap or key press, so the sky ends with a Begin button
+function doneLoading() { ready = true; progress(1); if (lit === 8) openGate(); }
+
+// the comet: runs along a list of points in the constellation, coloured by the world it is heading to
+const comet = document.getElementById('comet'), cHead = comet.querySelector('.head'), cTails = [...comet.querySelectorAll('.tail')];
+function flyComet(pts, ends, run, done) {
+  const lens = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1])), total = lens.reduce((a, b) => a + b, 0) || 1;
+  const trail = [], t0 = performance.now();
+  loader.classList.add('fly');
+  function at(f) {
+    let d = f * total, k = 0;
+    while (k < lens.length - 1 && d > lens[k]) { d -= lens[k]; k++; }
+    const u = lens[k] ? Math.min(1, d / lens[k]) : 1, [x1, y1] = pts[k], [x2, y2] = pts[k + 1] || pts[k];
+    return [x1 + (x2 - x1) * u, y1 + (y2 - y1) * u, k];
+  }
+  function step(now) {
+    const f = run ? Math.min(1, (now - t0) / run) : 1, e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+    const [x, y, seg] = at(e);
+    trail.unshift([x, y]); if (trail.length > 13) trail.pop();
+    comet.style.setProperty('--c', SCOL[ends[Math.min(seg, ends.length - 1)]][0]);
+    cHead.setAttribute('transform', `translate(${x} ${y})`);
+    cTails.forEach((c, k) => { const p = trail[Math.min(k + 1, trail.length - 1)]; c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]); });
+    ends.forEach((k) => { if (Math.hypot(STARS[k][0] - x, STARS[k][1] - y) < 14) starEls[k].classList.add('pass'); });
+    if (f < 1) requestAnimationFrame(step); else { loader.classList.remove('fly'); done(); }
+  }
+  requestAnimationFrame(step);
+}
+function starPoint(i) { const r = starEls[i].querySelector('.hit').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+
+// leaving the sky: a comet runs along the route to the chosen world, then the view dives into it
+function begin(to = 0) {
+  if (!gate || !loader.classList.contains('ready')) return;
+  gate = false; music.unlock(); hidePeek(); beginBtn.blur();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  loader.classList.add('launch');
+  const ends = Array.from({ length: to + 1 }, (_, k) => k);
+  flyComet([[-60, 300], ...STARS.slice(0, to + 1)], ends, reduce ? 0 : Math.min(1700, 520 + to * 160), () => dive(to));
+}
+function dive(to) {
+  const [x, y] = starPoint(to);
+  loader.style.setProperty('--ox', x + 'px'); loader.style.setProperty('--oy', y + 'px');
+  starEls[to].classList.add('goal'); loader.classList.add('dive');
+  if (to !== cur) goTo(to, { instant: true });
+  else { const s = sections[cur]; s.classList.remove('shown'); setTimeout(() => s.classList.add('shown'), 700); }
+  setTimeout(() => loader.classList.add('gone'), 380);
+  setTimeout(() => { skyOn = false; }, 1800);
+}
+
+// travel between islands through the sky: zoom out of this world's star, the comet hops to the next star, zoom into it
+const TRAVEL_OLD = (() => { try { return new URLSearchParams(location.search).get('travel') === 'old' || localStorage.getItem('qa-travel') === 'old'; } catch (e) { return false; } })();
+let travelMode = TRAVEL_OLD ? 'old' : 'sky';
+function skyTravel(from, to, h) {
+  const Z = 3.2, OUT = 560, IN = 680;
+  loader.getAnimations().forEach((a) => a.cancel());
+  loader.classList.add('map'); loader.classList.remove('gone', 'dive', 'launch', 'fly'); document.body.classList.add('skytrav');
+  loader.style.transform = 'none';
+  starEls.forEach((g) => g.classList.remove('goal', 'pass', 'here'));
+  starEls[from].classList.add('here');
+  skyStart();
+  const [fx, fy] = starPoint(from);
+  loader.style.transform = '';
+  loader.style.transformOrigin = `${fx}px ${fy}px`;
+  const zoomOut = loader.animate([{ transform: `scale(${Z})`, opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: OUT, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+  zoomOut.onfinish = () => {
+    h.covered();
+    const dir = to > from ? 1 : -1, ends = [];
+    for (let k = from; k !== to + dir; k += dir) ends.push(k);
+    const pts = ends.map((k) => STARS[k]);
+    flyComet(pts, ends.slice(1).length ? ends.slice(1) : [to], Math.min(1100, 300 + (ends.length - 1) * 120), () => {
+      starEls[from].classList.remove('here'); starEls[to].classList.add('goal');
+      const [tx2, ty2] = starPoint(to);
+      zoomOut.cancel(); loader.style.transformOrigin = `${tx2}px ${ty2}px`;
+      h.dive();
+      const zoomIn = loader.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: `scale(${Z})`, opacity: 0 }], { duration: IN, easing: 'cubic-bezier(.55,0,.75,.4)', fill: 'forwards' });
+      zoomIn.onfinish = () => { document.body.classList.remove('skytrav'); loader.classList.add('gone'); loader.classList.remove('map'); zoomIn.cancel(); starEls[to].classList.remove('goal'); skyOn = false; h.done(); };
+    });
+  };
+}
+// Shift+T switches between the sky travel and the older camera flight, to compare them
+window.addEventListener('keydown', (e) => {
+  if (!e.shiftKey || e.key.toLowerCase() !== 't' || e.ctrlKey || e.metaKey || e.altKey) return;
+  travelMode = travelMode === 'sky' ? 'old' : 'sky';
+  try { localStorage.setItem('qa-travel', travelMode); } catch (err) { /* ignore */ }
+  toast(travelMode === 'sky' ? 'Travel: through the stars' : 'Travel: classic flight');
+});
+function toast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+}
+beginBtn.addEventListener('click', () => begin(0));
+
+// the living sky behind the constellation: three depths of stars that drift with the mouse, an aurora, shooting stars
+const sky = document.getElementById('sky'), sx = sky.getContext('2d');
+const aur = document.createElement('canvas'), ax = aur.getContext('2d');
+let skyOn = true, dots = [], shoot = null, mx = 0, my = 0, tx = 0, ty = 0;
+function skyStart() { if (!skyOn) { skyOn = true; requestAnimationFrame(skyDraw); } }
+function skySize() {
+  const r = Math.min(devicePixelRatio || 1, 2); sky.width = innerWidth * r; sky.height = innerHeight * r; sx.setTransform(r, 0, 0, r, 0, 0);
+  aur.width = Math.ceil(innerWidth / 4); aur.height = Math.ceil(innerHeight / 4);
+  const n = Math.round(innerWidth * innerHeight / 4800);
+  dots = Array.from({ length: n }, () => { const z = Math.random(); return { x: Math.random() * innerWidth, y: Math.random() * innerHeight * .94, z, r: z > .93 ? 1.6 : .35 + z * .9, p: Math.random() * 6.3, s: .6 + Math.random() * 1.8 }; });
+}
+loader.addEventListener('pointermove', (e) => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; });
+function aurora(t) {
+  const w = aur.width, h = aur.height; ax.clearRect(0, 0, w, h); ax.globalCompositeOperation = 'lighter';
+  const bands = [[.26, '82,240,190', 1], [.34, '150,110,255', .8], [.2, '70,200,255', .6]];
+  bands.forEach(([base, rgb, amp], k) => {
+    const g = ax.createLinearGradient(0, h * (base - .12), 0, h * (base + .2));
+    g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(.45, `rgba(${rgb},${.11 * amp})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    ax.fillStyle = g; ax.beginPath();
+    for (let x = 0; x <= w; x += 4) {
+      const y = h * base + Math.sin(x * .018 + t * .00022 * (k + 1) + k * 2) * h * .05 + Math.sin(x * .041 - t * .00031 + k) * h * .025;
+      if (x === 0) ax.moveTo(x, y - h * .1); else ax.lineTo(x, y - h * .1);
+    }
+    for (let x = w; x >= 0; x -= 4) {
+      const y = h * base + Math.sin(x * .018 + t * .00022 * (k + 1) + k * 2) * h * .05 + Math.sin(x * .041 - t * .00031 + k) * h * .025;
+      ax.lineTo(x, y + h * .14);
+    }
+    ax.closePath(); ax.fill();
+  });
+  ax.globalCompositeOperation = 'source-over';
+}
+function skyDraw(t) {
+  if (!skyOn) return;
+  mx += (tx - mx) * .05; my += (ty - my) * .05;
+  loader.style.setProperty('--px', mx.toFixed(3)); loader.style.setProperty('--py', my.toFixed(3));
+  sx.clearRect(0, 0, innerWidth, innerHeight);
+  if (!reduce) { aurora(t); sx.globalAlpha = .9; sx.drawImage(aur, mx * -10, my * -6, innerWidth, innerHeight); }
+  for (const d of dots) {
+    const x = d.x - mx * (6 + d.z * 26), y = d.y - my * (4 + d.z * 16);
+    sx.globalAlpha = reduce ? .7 : (.3 + .7 * (.5 + .5 * Math.sin(t / 1000 * d.s + d.p))) * (1 - d.y / innerHeight * .45);
+    sx.fillStyle = d.r > 1.2 ? '#fff1cf' : '#dfe6ff'; sx.beginPath(); sx.arc(x, y, d.r, 0, 6.283); sx.fill();
+  }
+  if (!reduce) {
+    if (!shoot && Math.random() < .009) shoot = { x: Math.random() * innerWidth * .7 + innerWidth * .25, y: Math.random() * innerHeight * .4, t, v: .8 + Math.random() * .6 };
+    if (shoot) {
+      const k = (t - shoot.t) / (800 / shoot.v);
+      if (k > 1) shoot = null;
+      else {
+        const hx = shoot.x - k * 300 * shoot.v, hy = shoot.y + k * 125 * shoot.v, g = sx.createLinearGradient(hx, hy, hx + 110, hy - 46);
+        g.addColorStop(0, 'rgba(255,244,220,' + (1 - k) + ')'); g.addColorStop(1, 'rgba(255,244,220,0)');
+        sx.globalAlpha = 1; sx.strokeStyle = g; sx.lineWidth = 1.7; sx.beginPath(); sx.moveTo(hx, hy); sx.lineTo(hx + 110, hy - 46); sx.stroke();
+      }
+    }
+  }
+  sx.globalAlpha = 1; requestAnimationFrame(skyDraw);
+}
+skySize(); addEventListener('resize', () => { if (skyOn) skySize(); hidePeek(); }); requestAnimationFrame(skyDraw);
 
 /* ---------- world switch overlay and chapter card ---------- */
 const warp = document.getElementById('warp'), chapter = document.getElementById('chapter');
@@ -422,11 +642,32 @@ async function start() {
   stage = {
     travel(from, to, cb) {
       if (reduce || world < 0) { setWorld(to); cb.swap(); showChapter(to); cb.done(); return; }
+      if (travelMode === 'sky') {
+        const P0 = camera.position.clone(), T0 = vt.clone(), out = P0.clone().sub(centers[from]).setY(0).normalize();
+        tr = { sky: true, t0: performance.now(), to, cb, P0, T0, L: P0.clone().addScaledVector(out, 22).addScaledVector(up, 30), phase: 'lift' };
+        skyTravel(from, to, {
+          covered() { setWorld(to); cb.swap(); shot(to, t, tmpB, tmpT); const o = tmpB.clone().sub(centers[to]).setY(0).normalize(); tr.D = tmpB.clone().addScaledVector(o, 34).addScaledVector(up, 44); tr.phase = 'wait'; },
+          dive() { tr.phase = 'dive'; tr.t1 = performance.now(); },
+          done() { tr.skyDone = true; },
+        });
+        return;
+      }
       const P0 = camera.position.clone(), T0 = vt.clone(), out = P0.clone().sub(centers[from]).setY(0).normalize();
       tr = { t0: performance.now(), to, cb, P0, T0, L: P0.clone().addScaledVector(out, 30).addScaledVector(up, 46), cov: false, swapped: false, rev: false, chap: false };
     },
   };
+  stage.jump = (from, to, cb) => { setWorld(to); cb.swap(); cb.done(); };
   function travelFrame(now) {
+    if (tr.sky) {
+      if (tr.phase === 'lift') { const k = ease.in(Math.min(1, (now - tr.t0) / 560)); vp.lerpVectors(tr.P0, tr.L, k); vt.copy(tr.T0).addScaledVector(up, k * 4); }
+      else if (tr.phase === 'wait') { shot(tr.to, t, tmpB, tmpT); vp.copy(tr.D); vt.copy(tmpT).addScaledVector(up, 4); }
+      else {
+        const k = ease.out(Math.min(1, (now - tr.t1) / 950));
+        shot(tr.to, t, tmpB, tmpT); vp.lerpVectors(tr.D, tmpB, k); vt.copy(tmpT).addScaledVector(up, (1 - k) * 4);
+        if (k >= 1 && tr.skyDone) { const cb = tr.cb; tr = null; cb.done(); }
+      }
+      return;
+    }
     const e = now - tr.t0;
     if (!tr.cov && e >= T_COVER) { tr.cov = true; warp.dataset.t = ENV[tr.to].trans; warp.style.setProperty('--wc', ENV[tr.to].accent); warp.className = 'cover'; }
     if (!tr.swapped && e >= T_SWAP) {

@@ -17,7 +17,21 @@
 <div id="bars" aria-hidden="true"></div>
 <div id="warp" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div id="chapter" aria-hidden="true"><span id="chNum">Chapter 01</span><b id="chName">Departure</b></div>
-<div id="loader" role="status"><div class="lbox"><span class="mark">Q</span><p data-i18n="ui.load">Getting the worlds ready</p><div class="lbar"><i id="loadBar"></i></div></div></div>
+<div id="loader" role="status">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div id="peek" aria-hidden="true"><img alt="" width="120" height="120"><span class="pnum"></span><b class="pname"></b><span class="psec"></span><small class="pgo"></small></div>
+  <div class="lbox">
+    <p class="lname">Qifli Adha</p>
+    <p class="lsub" data-i18n="ui.sub">A journey across eight worlds</p>
+    <svg id="constel" viewBox="0 0 1000 330" role="group" aria-label="Eight worlds">
+      <defs></defs>
+      <g id="clines"></g><g id="cstars"></g><g id="comet"><circle class="tail" r="4.60" opacity="0.75" cx="-99" cy="-99"/><circle class="tail" r="4.22" opacity="0.69" cx="-99" cy="-99"/><circle class="tail" r="3.83" opacity="0.62" cx="-99" cy="-99"/><circle class="tail" r="3.45" opacity="0.56" cx="-99" cy="-99"/><circle class="tail" r="3.07" opacity="0.50" cx="-99" cy="-99"/><circle class="tail" r="2.68" opacity="0.44" cx="-99" cy="-99"/><circle class="tail" r="2.30" opacity="0.38" cx="-99" cy="-99"/><circle class="tail" r="1.92" opacity="0.31" cx="-99" cy="-99"/><circle class="tail" r="1.53" opacity="0.25" cx="-99" cy="-99"/><circle class="tail" r="1.15" opacity="0.19" cx="-99" cy="-99"/><circle class="tail" r="0.77" opacity="0.12" cx="-99" cy="-99"/><circle class="tail" r="0.38" opacity="0.06" cx="-99" cy="-99"/><g class="head" transform="translate(-99 -99)"><circle class="glow" r="16"/><circle r="5.2"/></g></g>
+    </svg>
+    <p class="lstat"><span class="lwait" data-i18n="ui.load">Lighting up the worlds</span><span class="lready" data-i18n="ui.ready">All eight worlds are lit</span> <b id="lcount">0 / 8</b></p>
+    <button type="button" id="begin" class="begin" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5z"/></svg><span data-i18n="ui.begin">Follow the stars</span></button>
+    <small class="lhint" data-i18n="ui.sound">Best with sound on</small>
+  </div>
+</div>
 
 <header class="top">
   <a class="brand" href="#hero">Qifli Adha</a>
