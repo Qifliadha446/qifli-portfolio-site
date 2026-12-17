@@ -279,7 +279,7 @@ window.addEventListener('wheel', (e) => {
   if (panel) cardStep(panel, dir); else goTo(cur + dir);
 }, { passive: false });
 window.addEventListener('keydown', (e) => {
-  if (gate) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const k = starEls.indexOf(document.activeElement); begin(k >= 0 ? k : 0); } return; }
+  if (gate) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const k = starEls.indexOf(document.activeElement); begin(k >= 0 ? k : cur); } return; }
   if (quick.open || e.altKey || e.ctrlKey || e.metaKey) return;
   const onButton = e.target.closest && e.target.closest('button, a, input, textarea');
   const k = e.key;
@@ -399,7 +399,7 @@ function flyComet(pts, ends, run, done) {
 function starPoint(i) { const r = starEls[i].querySelector('.hit').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
 
 // leaving the sky: a comet runs along the route to the chosen world, then the view dives into it
-function begin(to = 0) {
+function begin(to = cur) {
   if (!gate || !loader.classList.contains('ready')) return;
   gate = false; music.unlock(); hidePeek(); beginBtn.blur();
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -459,7 +459,7 @@ function toast(msg) {
   if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
   t.textContent = msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
 }
-beginBtn.addEventListener('click', () => begin(0));
+beginBtn.addEventListener('click', () => begin(cur)); // a link straight to a section (#contact) lands on that island
 
 // the living sky behind the constellation: three depths of stars that drift with the mouse, an aurora, shooting stars
 const sky = document.getElementById('sky'), sx = sky.getContext('2d');

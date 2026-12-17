@@ -256,3 +256,5 @@
 #about .tab:nth-child(4), #about .tab:nth-child(4)[aria-selected="true"] { background: #ffd9a8; transform: rotate(.8deg); }
 #about .tab:nth-child(5), #about .tab:nth-child(5)[aria-selected="true"] { background: #c9e4ff; transform: rotate(-1deg); }
 #about .tab:nth-child(4)[aria-selected="true"], #about .tab:nth-child(5)[aria-selected="true"] { transform: rotate(0) translateY(-3px); }
+#quests .link { color: #95261d; text-decoration-color: rgba(149, 38, 29, .45); text-underline-offset: 3px; font-weight: 700; }
+#quests .link:hover { color: #c8463a; }
